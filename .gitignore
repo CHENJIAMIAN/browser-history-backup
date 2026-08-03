@@ -1,0 +1,18 @@
+# Runtime data and privacy-sensitive exports
+config.json
+last-export.json
+exports/
+tools/
+runtime/
+
+# History exports and their sidecar metadata
+*.csv
+*.tsv
+*.html
+*.xml
+*.metadata.json
+
+# Editor and operating-system files
+.vscode/
+.DS_Store
+Thumbs.db
