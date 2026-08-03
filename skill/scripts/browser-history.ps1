@@ -275,6 +275,12 @@ function Install-Tool {
         [Parameter(Mandatory)][hashtable]$Parsed
     )
 
+    $outputOption = Get-Option -Parsed $Parsed -Name 'output'
+    if ($outputOption) {
+        $Config.outputDirectory = Resolve-FullPath -Path $outputOption
+        Ensure-Directory -Path $Config.outputDirectory | Out-Null
+    }
+
     $toolOverride = Get-Option -Parsed $Parsed -Name 'tool'
     if ($toolOverride) {
         $providedPath = Resolve-FullPath -Path $toolOverride
@@ -288,6 +294,7 @@ function Install-Tool {
             toolPath = $providedPath
             toolVersion = Get-ToolVersion -ToolPath $providedPath
             downloaded = $false
+            outputDirectory = $Config.outputDirectory
         }
     }
 
@@ -301,6 +308,7 @@ function Install-Tool {
             toolPath = $toolPath
             toolVersion = Get-ToolVersion -ToolPath $toolPath
             downloaded = $false
+            outputDirectory = $Config.outputDirectory
         }
     }
 
@@ -346,6 +354,7 @@ function Install-Tool {
         toolPath = $toolPath
         toolVersion = Get-ToolVersion -ToolPath $toolPath
         downloaded = $true
+        outputDirectory = $Config.outputDirectory
     }
 }
 
