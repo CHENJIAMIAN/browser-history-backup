@@ -13,10 +13,20 @@ $script:DefaultTaskName = 'Codex Browser History Backup'
 $script:ScriptPath = $PSCommandPath
 
 function Get-DefaultRoot {
-    if (Test-Path -LiteralPath 'D:\CodexWork') {
-        return 'D:\CodexWork\browser-history-backup'
+    $rootOverride = [Environment]::GetEnvironmentVariable('BROWSER_HISTORY_BACKUP_ROOT')
+    if (-not [string]::IsNullOrWhiteSpace($rootOverride)) {
+        $expandedRoot = [Environment]::ExpandEnvironmentVariables($rootOverride)
+        if (-not [IO.Path]::IsPathRooted($expandedRoot)) {
+            throw '环境变量 BROWSER_HISTORY_BACKUP_ROOT 必须是绝对路径。'
+        }
+        return [IO.Path]::GetFullPath($expandedRoot)
     }
-    return (Join-Path $env:LOCALAPPDATA 'CodexWork\browser-history-backup')
+
+    $localAppData = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
+    if ([string]::IsNullOrWhiteSpace($localAppData)) {
+        throw '无法解析当前用户的 LocalAppData 目录。请通过 --root 指定运行数据目录。'
+    }
+    return (Join-Path $localAppData 'BrowserHistoryBackup')
 }
 
 function Resolve-FullPath {
@@ -702,7 +712,7 @@ function Install-Schedule {
     $time = Resolve-ScheduleTime -Value $timeText
     $taskName = Get-TaskName -Config $Config -Parsed $Parsed
     $pwsh = (Get-Command pwsh -ErrorAction Stop).Source
-    $taskArguments = '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "{0}" export --date yesterday --output "{1}" --overwrite --quiet --json' -f $script:ScriptPath, $outputDirectory
+    $taskArguments = '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "{0}" export --root "{1}" --date yesterday --output "{2}" --overwrite --quiet --json' -f $script:ScriptPath, $Root, $outputDirectory
     $action = New-ScheduledTaskAction -Execute $pwsh -Argument $taskArguments
     $trigger = New-ScheduledTaskTrigger -Daily -At ([datetime]::Today.Add($time.TimeOfDay))
     $userId = if ($env:USERDOMAIN) { "$env:USERDOMAIN\$env:USERNAME" } else { $env:USERNAME }
@@ -800,6 +810,7 @@ function Get-DoctorResult {
     $outputDirectory = Get-ExportDirectory -Root $Root -Config $Config -Parsed $Parsed
     return @{
         action = 'doctor'
+        rootDirectory = $Root
         chromeVersion = Get-ChromeVersion
         chromeProfilesWithHistory = $historyDatabases
         toolInstalled = ($null -ne $toolPath)
@@ -890,6 +901,9 @@ function Show-Help {
     @'
 Codex Browser History Backup
 
+全局选项：
+  --root <目录>  覆盖运行数据目录；也可设置 BROWSER_HISTORY_BACKUP_ROOT（绝对路径）。
+
 用法：
   browser-history.ps1 setup [--output <目录>] [--tool <BrowsingHistoryView.exe>]
   browser-history.ps1 doctor
@@ -906,13 +920,16 @@ Codex Browser History Backup
   browser-history.ps1 config set [--output <目录>] [--tool <路径>] [--task-name <名称>]
 
 示例：
-  .\browser-history.ps1 setup --output D:\BrowserHistoryBackup
+  $desktopOutput = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::Desktop)) 'Browser History Backup'
+  .\browser-history.ps1 setup --output $desktopOutput
   .\browser-history.ps1 export --date yesterday --open
   .\browser-history.ps1 export --from 2026-08-01 --to 2026-08-03 --format csv
   .\browser-history.ps1 schedule install --time 00:10
 
 行为：
   - 只读取当前 Windows 用户的 Chrome 历史；不会上传数据或打印 URL。
+  - 运行数据默认保存在 %LOCALAPPDATA%\BrowserHistoryBackup；可用 --root 或
+    BROWSER_HISTORY_BACKUP_ROOT 指定其他目录。
   - export 默认导出当天已有记录；定时任务固定导出前一天。
   - 每个导出文件都会生成不含 URL 的 .metadata.json 供核验。
 '@ | Write-Output

@@ -22,21 +22,27 @@ Git 仓库。
 
 ~~~powershell
 $cli = Join-Path $PWD 'skill\scripts\browser-history.ps1'
-pwsh -NoProfile -File $cli setup --output 'D:\BrowserHistoryBackup'
+$desktopOutput = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::Desktop)) 'Browser History Backup'
+pwsh -NoProfile -File $cli setup --output $desktopOutput
 pwsh -NoProfile -File $cli doctor --json
 pwsh -NoProfile -File $cli export --date yesterday --open --json
 ~~~
 
-首次 setup 会从 NirSoft 官方站点下载完整 x64 工具包到
-D:\CodexWork\browser-history-backup\tools。导出文件默认保存到
-D:\CodexWork\browser-history-backup\exports；使用 --output 可指定其他目录。
+首次 setup 会从 NirSoft 官方站点下载完整 x64 工具包到当前用户的
+`%LOCALAPPDATA%\BrowserHistoryBackup\tools`。导出文件默认保存到同一目录的
+`exports` 子目录；使用 `--output` 可指定其他目录。上面的示例通过 Windows
+已知文件夹 API 解析桌面，因此适用于盘符变化、OneDrive 重定向和非英文系统。
+
+运行数据目录也可以通过 `--root <目录>` 覆盖；需要在同一终端持续覆盖默认目录时，
+设置绝对路径形式的 `BROWSER_HISTORY_BACKUP_ROOT` 环境变量即可。定时任务会保存安装时使用的根目录，
+不会在运行时猜测盘符。
 
 ## 每日备份
 
 先完成 setup，然后明确安装任务：
 
 ~~~powershell
-pwsh -NoProfile -File $cli schedule install --time 00:10 --output 'D:\BrowserHistoryBackup'
+pwsh -NoProfile -File $cli schedule install --time 00:10 --output $desktopOutput
 pwsh -NoProfile -File $cli schedule status --json
 ~~~
 
@@ -63,6 +69,7 @@ C:\Users\<用户名>\.codex\skills\browser-history-backup
 ## 隐私和限制
 
 - 浏览历史、标题和 URL 均为敏感数据。CLI 仅在用户指定的本地目录中生成导出文件。
+- 桌面是显眼且常被同步的位置；将导出放在桌面前，请确认该目录的访问权限和同步策略。
 - 不支持无痕模式历史，也不会把旧记录写回 Chrome 自己的历史数据库。
 - NirSoft 的日期筛选精度为秒；连续每日备份在边界秒可能需要按元数据审计。
 - 本仓库不包含 NirSoft 可执行文件。其下载和使用受 NirSoft 自身许可证约束。
