@@ -1,5 +1,12 @@
 # Browser History Backup
 
+<!-- codex-github-rules:bilingual-summary -->
+> **中文简介**：面向 Windows 的隐私优先本地 Chrome 历史备份 CLI 和 Codex 技能
+
+> **English summary**: A privacy-first local Chrome history backup CLI and Codex Skill for Windows
+
+---
+
 面向 Windows 的本地 Chrome 浏览历史备份工具。它把 NirSoft
 BrowsingHistoryView 封装为一个有标准 --help、日期范围、可靠等待、元数据和
 Windows 任务计划支持的 PowerShell CLI，并附带可供 Codex 自动调用的中文 Skill。
