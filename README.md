@@ -1,4 +1,6 @@
-# Browser History Backup
+[English](./README.en.md)
+
+# 浏览历史备份
 
 <!-- codex-github-rules:bilingual-summary -->
 > **中文简介**：面向 Windows 的隐私优先本地 Chrome 历史备份 CLI 和 Codex 技能
