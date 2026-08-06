@@ -3,6 +3,8 @@ name: browser-history-backup
 description: 安全导出、查看、诊断并按日定时备份当前 Windows 用户的 Chrome 浏览历史。用户提出“导出浏览记录”“备份昨天或指定日期的 Chrome 历史”“打开历史 CSV”“检查历史备份状态”“设置或删除每日历史备份任务”时使用；适用于本地 Windows Chrome 数据，不上传任何历史记录。
 ---
 
+> [English](SKILL.en.md)
+
 # 浏览历史备份
 
 使用随 Skill 提供的 scripts/browser-history.ps1，不要直接拼接
